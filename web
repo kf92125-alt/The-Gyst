@@ -1,0 +1,416 @@
+import React, { useState } from 'react';
+import { Menu, X, Search, TrendingUp, Globe, MapPin, User } from 'lucide-react';
+
+const NewsWebsite = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [currentPage, setCurrentPage] = useState('home');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
+  // Article submission form state
+  const [articleTitle, setArticleTitle] = useState('');
+  const [articleCategory, setArticleCategory] = useState('local');
+  const [articleContent, setArticleContent] = useState('');
+  const [articleImage, setArticleImage] = useState('');
+  
+  // Application form state
+  const [appName, setAppName] = useState('');
+  const [appEmail, setAppEmail] = useState('');
+  const [appPhone, setAppPhone] = useState('');
+  const [appWhy, setAppWhy] = useState('');
+  const [appSamples, setAppSamples] = useState('');
+  const [appExperience, setAppExperience] = useState('');
+  
+  const handleArticleSubmit = (e) => {
+    e.preventDefault();
+    alert('Article submitted for review! Our editorial team will review it within 24-48 hours.');
+    // Reset form
+    setArticleTitle('');
+    setArticleCategory('local');
+    setArticleContent('');
+    setArticleImage('');
+  };
+  
+  const handleApplicationSubmit = (e) => {
+    e.preventDefault();
+    alert('Application submitted! We\'ll review your application and reach out within 3-5 business days. Thank you for your interest in joining The Gyst!');
+    // Reset form
+    setAppName('');
+    setAppEmail('');
+    setAppPhone('');
+    setAppWhy('');
+    setAppSamples('');
+    setAppExperience('');
+  };
+
+  const newsArticles = [];
+
+  const categories = [
+    { id: 'all', label: 'All News', icon: Globe },
+    { id: 'local', label: 'Local', icon: MapPin },
+    { id: 'national', label: 'National', icon: TrendingUp },
+    { id: 'global', label: 'Global', icon: Globe },
+    { id: 'trending', label: 'Trending', icon: TrendingUp }
+  ];
+
+  const filteredArticles = selectedCategory === 'all' 
+    ? newsArticles 
+    : newsArticles.filter(article => article.category === selectedCategory);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50">
+      {/* Header */}
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            {/* Logo */}
+            <div className="flex items-center space-x-3">
+              <div className="relative cursor-pointer" onClick={() => setCurrentPage('home')}>
+                <svg width="80" height="80" viewBox="0 0 200 200">
+                  {/* Gradient background pattern */}
+                  <defs>
+                    <pattern id="gridPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5"/>
+                    </pattern>
+                    <linearGradient id="purpleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style={{stopColor: '#6b46c1', stopOpacity: 1}} />
+                      <stop offset="100%" style={{stopColor: '#c084fc', stopOpacity: 1}} />
+                    </linearGradient>
+                    <clipPath id="circleClip">
+                      <circle cx="100" cy="100" r="95"/>
+                    </clipPath>
+                  </defs>
+                  <circle cx="100" cy="100" r="95" fill="url(#purpleGradient)"/>
+                  <circle cx="100" cy="100" r="95" fill="url(#gridPattern)"/>
+                  <text x="100" y="75" fontFamily="serif" fontSize="20" fill="white" textAnchor="middle" fontWeight="300" letterSpacing="2">THE</text>
+                  <text x="100" y="115" fontFamily="serif" fontSize="50" fill="white" textAnchor="middle" fontWeight="bold">Gyst</text>
+                  <text x="100" y="145" fontFamily="sans-serif" fontSize="14" fill="white" textAnchor="middle" fontWeight="300" opacity="0.95">join the informed.</text>
+                </svg>
+              </div>
+            </div>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center space-x-8">
+              <button onClick={() => setCurrentPage('home')} className={`${currentPage === 'home' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>Home</button>
+              <button onClick={() => setCurrentPage('about')} className={`${currentPage === 'about' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>About</button>
+              <button onClick={() => setCurrentPage('journalist')} className={`${currentPage === 'journalist' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>Become a Journalist</button>
+              {isLoggedIn && (
+                <button onClick={() => setCurrentPage('portal')} className={`${currentPage === 'portal' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>Journalist Portal</button>
+              )}
+              <a href="#" className="text-gray-700 hover:text-purple-600 transition">Feedback</a>
+              {isLoggedIn ? (
+                <button onClick={() => setIsLoggedIn(false)} className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition">
+                  Sign Out
+                </button>
+              ) : (
+                <button onClick={() => setIsLoggedIn(true)} className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition">
+                  Journalist Login
+                </button>
+              )}
+            </nav>
+
+            {/* Mobile Menu Button */}
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden text-gray-700"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="md:hidden py-4 border-t">
+              <nav className="flex flex-col space-y-4">
+                <button onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); }} className={`text-left ${currentPage === 'home' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>Home</button>
+                <button onClick={() => { setCurrentPage('about'); setMobileMenuOpen(false); }} className={`text-left ${currentPage === 'about' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>About</button>
+                <button onClick={() => { setCurrentPage('journalist'); setMobileMenuOpen(false); }} className={`text-left ${currentPage === 'journalist' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>Become a Journalist</button>
+                {isLoggedIn && (
+                  <button onClick={() => { setCurrentPage('portal'); setMobileMenuOpen(false); }} className={`text-left ${currentPage === 'portal' ? 'text-purple-600 font-semibold' : 'text-gray-700'} hover:text-purple-600 transition`}>Journalist Portal</button>
+                )}
+                <a href="#" className="text-gray-700 hover:text-purple-600 transition">Feedback</a>
+                {isLoggedIn ? (
+                  <button onClick={() => { setIsLoggedIn(false); setMobileMenuOpen(false); }} className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition">
+                    Sign Out
+                  </button>
+                ) : (
+                  <button onClick={() => { setIsLoggedIn(true); setMobileMenuOpen(false); }} className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition">
+                    Journalist Login
+                  </button>
+                )}
+              </nav>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {currentPage === 'home' ? (
+        <>
+          {/* Hero Section */}
+          <section className="relative bg-gradient-to-r from-purple-600 via-purple-500 to-pink-400 text-white py-16 overflow-hidden">
+            <div className="absolute inset-0 opacity-30">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="heroPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="0.5"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#heroPattern)" />
+              </svg>
+            </div>
+            
+            {/* Left Side - Globe Logo */}
+            <div className="absolute left-10 top-1/2 transform -translate-y-1/2 hidden lg:block">
+              <svg width="200" height="200" viewBox="0 0 200 200">
+                <defs>
+                  <pattern id="globePattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5"/>
+                  </pattern>
+                </defs>
+                <circle cx="100" cy="100" r="90" fill="rgba(255,255,255,0.1)" stroke="white" strokeWidth="2"/>
+                <circle cx="100" cy="100" r="90" fill="url(#globePattern)"/>
+                <ellipse cx="100" cy="100" rx="90" ry="30" fill="none" stroke="white" strokeWidth="2"/>
+                <ellipse cx="100" cy="100" rx="30" ry="90" fill="none" stroke="white" strokeWidth="2"/>
+                <line x1="100" y1="10" x2="100" y2="190" stroke="white" strokeWidth="2"/>
+                <text x="100" y="230" fontFamily="sans-serif" fontSize="16" fill="white" textAnchor="middle" fontWeight="300">join the informed.</text>
+              </svg>
+            </div>
+
+            {/* Right Side - The Gyst Text */}
+            <div className="absolute right-10 top-1/2 transform -translate-y-1/2 hidden lg:block">
+              <svg width="180" height="180" viewBox="0 0 180 180">
+                <text x="90" y="50" fontFamily="serif" fontSize="24" fill="white" textAnchor="middle" fontWeight="300" letterSpacing="2">THE</text>
+                <text x="90" y="110" fontFamily="serif" fontSize="70" fill="white" textAnchor="middle" fontWeight="bold">Gyst</text>
+              </svg>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="text-center">
+                <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                  Today's Headlines
+                </h2>
+                <p className="text-xl mb-8 text-purple-100">
+                  Quick, fact-checked news for the informed generation
+                </p>
+                
+                {/* Search Bar */}
+                <div className="max-w-2xl mx-auto relative">
+                  <input
+                    type="text"
+                    placeholder="Search for news..."
+                    className="w-full px-6 py-4 rounded-full text-gray-800 shadow-lg focus:outline-none focus:ring-4 focus:ring-purple-300"
+                  />
+                  <Search className="absolute right-6 top-1/2 transform -translate-y-1/2 text-gray-400" size={24} />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Category Filter */}
+          <section className="bg-white border-b sticky top-[73px] z-40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex space-x-2 overflow-x-auto py-4 scrollbar-hide">
+                {categories.map((category) => {
+                  const Icon = category.icon;
+                  return (
+                    <button
+                      key={category.id}
+                      onClick={() => setSelectedCategory(category.id)}
+                      className={`flex items-center space-x-2 px-4 py-2 rounded-full whitespace-nowrap transition ${
+                        selectedCategory === category.id
+                          ? 'bg-purple-600 text-white shadow-md'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                    >
+                      <Icon size={16} />
+                      <span>{category.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* News Grid */}
+          <section className="py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              {filteredArticles.length === 0 ? (
+                <div className="text-center py-16">
+                  <div className="w-24 h-24 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Globe className="text-purple-600" size={48} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-800 mb-3">
+                    No Articles Yet
+                  </h3>
+                  <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                    We're building our collection of fact-checked, short-form news. Check back soon or become a journalist to contribute!
+                  </p>
+                  <button onClick={() => setCurrentPage('journalist')} className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-lg hover:shadow-lg transition">
+                    Become a Journalist
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {filteredArticles.map((article) => (
+                    <article 
+                      key={article.id}
+                      className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1 cursor-pointer"
+                    >
+                      <img 
+                        src={article.image} 
+                        alt={article.title}
+                        className="w-full h-48 object-cover"
+                      />
+                      <div className="p-6">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-xs font-semibold text-purple-600 uppercase tracking-wide">
+                            {article.category}
+                          </span>
+                          <span className="text-xs text-gray-500">{article.readTime} read</span>
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
+                          {article.title}
+                        </h3>
+                        <p className="text-gray-600 mb-4 line-clamp-3">
+                          {article.summary}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-500">{article.time}</span>
+                          <button className="text-purple-600 font-semibold hover:text-purple-700 transition">
+                            Read More →
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* CTA Section */}
+          <section className="relative bg-gradient-to-r from-purple-600 via-purple-500 to-pink-400 text-white py-16 overflow-hidden">
+            <div className="absolute inset-0 opacity-30">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="ctaPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="0.5"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#ctaPattern)" />
+              </svg>
+            </div>
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                Join the Community
+              </h2>
+              <p className="text-xl mb-8 text-purple-100">
+                Become a journalist and share your perspective on local and national news
+              </p>
+              <button onClick={() => setCurrentPage('portal')} className="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:shadow-xl transition">
+                Get Started
+              </button>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="bg-gray-900 text-white py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <p className="text-gray-400">© 2026 The Gyst. Non-partisan news for the informed generation.</p>
+            </div>
+          </footer>
+        </>
+      ) : (
+        <div className="min-h-screen">
+          {/* About Hero */}
+          <section className="relative bg-gradient-to-r from-purple-600 via-purple-500 to-pink-400 text-white py-20 overflow-hidden">
+            <div className="absolute inset-0 opacity-30">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="aboutPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="0.5"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#aboutPattern)" />
+              </svg>
+            </div>
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">Our Story</h2>
+              <p className="text-xl text-purple-100">
+                Built by students, for students
+              </p>
+            </div>
+          </section>
+
+          {/* About Content */}
+          <section className="py-16">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12">
+                <h3 className="text-3xl font-bold text-gray-900 mb-6">
+                  How It Started
+                </h3>
+                <p className="text-lg text-gray-700 mb-6 leading-relaxed">
+                  In 2025, six juniors at Westlake High School noticed something troubling. Their peers were disengaged from the news, overwhelmed by biased coverage and lengthy articles that didn't fit their busy lives. Political polarization was pushing young people away from staying informed about the world around them.
+                </p>
+                <p className="text-lg text-gray-700 mb-6 leading-relaxed">
+                  They decided to take action. What started as a school project evolved into The Gyst—a platform dedicated to delivering fact-checked, non-partisan news in short, digestible formats designed specifically for young adults and teens.
+                </p>
+                <p className="text-lg text-gray-700 mb-8 leading-relaxed">
+                  We believe that staying informed shouldn't require hours of reading or navigating through political bias. Our mission is simple: provide the facts, keep it short, and empower the next generation to make informed decisions about the world they're inheriting.
+                </p>
+
+                <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-6 mb-8">
+                  <h4 className="text-xl font-bold text-gray-900 mb-3">Our Commitment</h4>
+                  <ul className="space-y-2 text-gray-700">
+                    <li className="flex items-start">
+                      <span className="text-purple-600 mr-2">✓</span>
+                      <span><strong>Non-partisan:</strong> We present the facts without political spin</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-purple-600 mr-2">✓</span>
+                      <span><strong>Fact-checked:</strong> Every story is verified before publication</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-purple-600 mr-2">✓</span>
+                      <span><strong>Short-form:</strong> News that fits your schedule, not the other way around</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-purple-600 mr-2">✓</span>
+                      <span><strong>Youth-focused:</strong> Content created by and for the next generation</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="text-center">
+                  <h4 className="text-2xl font-bold text-gray-900 mb-4">
+                    Join Us in Making a Difference
+                  </h4>
+                  <p className="text-gray-700 mb-6">
+                    Whether you want to become a journalist, share feedback, or simply stay informed—we're here for you.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-lg hover:shadow-lg transition">
+                      Become a Journalist
+                    </button>
+                    <button className="border-2 border-purple-600 text-purple-600 px-6 py-3 rounded-lg hover:bg-purple-50 transition">
+                      Give Feedback
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="bg-gray-900 text-white py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <p className="text-gray-400">© 2026 The Gyst. Non-partisan news for the informed generation.</p>
+            </div>
+          </footer>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default NewsWebsite;
